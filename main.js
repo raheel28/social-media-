@@ -32,8 +32,8 @@ app.use ((req, res, next) => {
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-        user: 'raheelvasudeva28@gmail.com', 
-        pass: 'xacr bqjo fpvp mmkw ' 
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASSWORD
     }
   });
 
@@ -52,7 +52,7 @@ app.post('/create' , function(req,res) {
                 age,
                 password: hash
             })
-            let token = jwt.sign({email : email , userid : user._id , username : username} , "shhh");
+            let token = jwt.sign({email : email , userid : user._id , username : username} , process.env.JWT_SECRET);
             res.cookie('token' , token);
             res.send("registered");
         });
@@ -71,7 +71,7 @@ app.post('/login' , async function(req,res) {
     }
     bcrypt.compare(password, user.password, function(err, result) {
         if (result) {
-            let token = jwt.sign({email : email , userid : user._id} , "shhh");
+            let token = jwt.sign({email : email , userid : user._id} , process.env.JWT_SECRET);
             res.cookie('token' , token);
             res.redirect('/profile');
         }
@@ -172,7 +172,7 @@ function isloggedin(req, res, next) {
         res.send("you must be loggin in");
     }
     else {
-        let data = jwt.verify(req.cookies.token , "shhh");
+        let data = jwt.verify(req.cookies.token , process.env.JWT_SECRET);
         req.user = data;
         next();
     }
@@ -313,7 +313,7 @@ app.post('/resetEmail' , isloggedin ,async function(req,res) {
     const resetUrl = `http://localhost:3000/reset`;
     const email = req.user.email;
     const mailOptions = {
-        from: 'SOcial Media App <raheelvasudeva28@gmail.com>',
+        from: process.env.MAIL_USER,
         to: email,
         subject: 'Password Reset Request',
         html: `
